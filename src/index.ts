@@ -23,8 +23,13 @@ dotenv.config();
 const DD_API_KEY = process.env.DD_API_KEY;
 const DD_APP_KEY = process.env.DD_APP_KEY;
 
+// Allow test mode without API keys for protocol validation
 if (!DD_API_KEY || !DD_APP_KEY) {
-	throw new Error("Missing environment variables. API and APP key with access to read logs required.");
+	if (process.env.MCP_TEST_MODE === 'true') {
+		console.error("Warning: Running in test mode without API keys. Actual API calls will fail.");
+	} else {
+		throw new Error("Missing environment variables. API and APP key with access to read logs required.");
+	}
 }
 
 const DD_API_CONFIG = {
@@ -59,8 +64,8 @@ class DatadogServer {
 			baseURL: DD_API_CONFIG.BASE_URL,
 			headers: {
 				Accept: "application/json",
-				"DD-API-KEY": DD_API_KEY,
-				"DD-APPLICATION-KEY": DD_APP_KEY,
+				"DD-API-KEY": DD_API_KEY || "",
+				"DD-APPLICATION-KEY": DD_APP_KEY || "",
 			},
 			params: {
 				sort: "timestamp",
